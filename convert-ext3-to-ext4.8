@@ -1,0 +1,76 @@
+.TH CONVERT-EXT3-TO-EXT4 8 "May 2026" "2.1" "System Administration"
+.SH NAME
+convert-ext3-to-ext4 \- convert EXT3 file systems to EXT4 in ReaR rescue mode
+.SH SYNOPSIS
+.B convert-ext3-to-ext4
+.SH DESCRIPTION
+.B convert-ext3-to-ext4
+is a utility that converts all available EXT3 file systems to EXT4 type,
+including the boot device. It is designed to run as root in ReaR (Relax-and-Recover)
+rescue mode after executing
+.BR "rear \-v mountonly" .
+.PP
+The program performs the following steps:
+.IP 1. 4
+Verifies the user is root and in ReaR rescue mode.
+.IP 2. 4
+Backs up /mnt/local/etc/fstab.
+.IP 3. 4
+Collects all mounted ext3 file systems from /proc/mounts.
+.IP 4. 4
+Unmounts each ext3 file system in reverse order.
+.IP 5. 4
+Converts each device to ext4 using
+.BR tune2fs (8)
+with extents, uninit_bg, and dir_index features.
+.IP 6. 4
+Runs
+.BR fsck.ext2 (8)
+on each converted device.
+.IP 7. 4
+Updates /etc/fstab entries from ext3 to ext4.
+.IP 8. 4
+Remounts all file systems as ext4.
+.SH REQUIREMENTS
+.IP \(bu 2
+A RHEL-based Linux system booted into ReaR rescue mode.
+.IP \(bu 2
+The command
+.B rear \-v mountonly
+must have been executed prior to running this utility.
+.IP \(bu 2
+Root privileges are required.
+.SH FILES
+.TP
+.I /mnt/local/etc/fstab
+The fstab file of the original system (mounted under /mnt/local).
+A backup is created as fstab.<date> before modifications.
+.TP
+.I /tmp/mountme
+A temporary shell script generated to remount all converted file systems.
+.SH EXIT STATUS
+.TP
+.B 0
+All file systems were converted successfully.
+.TP
+.B 1
+An error occurred (not root, not in rescue mode, no ext3 file systems found,
+or a conversion/fsck failure).
+.SH EXAMPLES
+Boot from the ReaR ISO image, then run:
+.PP
+.nf
+.RS
+rear \-v mountonly
+convert-ext3-to-ext4
+.RE
+.fi
+.SH SEE ALSO
+.BR tune2fs (8),
+.BR fsck.ext2 (8),
+.BR rear (8),
+.BR fstab (5)
+.SH AUTHOR
+Gratien D'haese <gratien.dhaese@gmail.com?>
+.SH LICENSE
+GPLv3+

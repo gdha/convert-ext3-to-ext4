@@ -1,0 +1,6 @@
+*.o
+*.tar.gz
+convert-ext3-to-ext4
+*.rpm
+*.deb
+*~
